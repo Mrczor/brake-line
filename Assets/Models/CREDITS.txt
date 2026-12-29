@@ -1,0 +1,10 @@
+3D models used in this game (Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/)
+
+- "BMW M4 G82" by rosemarinch
+  https://sketchfab.com/3d-models/bmw-m4-g82-5a9007d569a846548dbf352877550c4e
+- "Generic passenger car pack" by comrade1280
+  https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5
+- "Generic civil service vehicles pack" by comrade1280
+  https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465
+
+Changes: logos and interior removed, parts merged, new paint materials.
