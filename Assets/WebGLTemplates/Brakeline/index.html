@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b0c10; overflow: hidden; touch-action: none; }
+    #unity-canvas { display: block; width: 100%; height: 100%; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: #0b0c10; color: #fff; font: italic 600 34px/1 Inter, "Segoe UI", Arial, sans-serif; letter-spacing: 0.14em; transition: opacity 0.4s; }
+    #bar { width: min(240px, 60vw); height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+    #fill { width: 0; height: 100%; background: #cc0f14; }
+    #message { display: none; padding: 0 24px; text-align: center; font: 16px/1.5 "Segoe UI", Arial, sans-serif; letter-spacing: 0; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading"><div>BRAKELINE</div><div id="bar"><div id="fill"></div></div><div id="message"></div></div>
+  <script>
+    var canvas = document.getElementById("unity-canvas");
+    var loading = document.getElementById("loading");
+
+    // Yoğun ekranlarda gereksiz piksel çizme. Yavaş cihazda çözünürlük kendiliğinden biraz daha düşer.
+    var screenScale = window.devicePixelRatio || 1;
+    var scale = Math.min(screenScale, 1.25);
+    var minScale = Math.min(scale, 0.7);
+
+    var config = {
+      arguments: [],
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+      workerUrl: "Build/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+      symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      devicePixelRatio: scale
+    };
+
+    function fail(text) {
+      loading.style.display = "flex";
+      loading.style.opacity = 1;
+      document.getElementById("bar").style.display = "none";
+      var m = document.getElementById("message");
+      m.style.display = "block";
+      m.textContent = text;
+    }
+
+    // Her 1,5 saniyede bir kare hızına bak, düşükse çözünürlüğü bir basamak indir
+    function watchSpeed(module) {
+      var frames = 0, slow = 0, start = 0;
+      function tick(now) {
+        if (document.hidden || !start) { start = now; frames = 0; }
+        frames++;
+        if (now - start >= 1500) {
+          var fps = (frames - 1) * 1000 / (now - start);
+          slow = fps < 48 ? slow + 1 : 0;
+          if (slow >= 2 && scale > minScale) {
+            scale = Math.max(minScale, scale * 0.85);
+            module.devicePixelRatio = scale;
+            slow = 0;
+          }
+          start = now;
+          frames = 1;
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    var script = document.createElement("script");
+    script.src = "Build/{{{ LOADER_FILENAME }}}";
+    script.onerror = function () { fail("The game could not be loaded. Please refresh the page."); };
+    script.onload = function () {
+      createUnityInstance(canvas, config, function (p) {
+        document.getElementById("fill").style.width = 100 * p + "%";
+      }).then(function (unity) {
+        loading.style.opacity = 0;
+        setTimeout(function () { loading.style.display = "none"; }, 400);
+        canvas.focus();
+        setTimeout(function () { watchSpeed(unity.Module); }, 2500); // Açılıştaki takılmaları sayma
+      }).catch(function (e) { fail(String(e)); });
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>

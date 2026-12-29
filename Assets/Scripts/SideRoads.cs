@@ -61,7 +61,32 @@ public class SideRoads : MonoBehaviour
         {
             for (int i = 0; i < 7; i++) Box(road, lineMaterial, new Vector3(-4.2f + i * 1.4f, 0.045f, z), new Vector3(0.75f, 0.04f, 2.4f));
         }
+        Merge(road);
         return road;
+    }
+
+    // Aynı malzemeli kutuları tek parça yap: yol başına 20 yerine 2 çizim. Dümdüz oldukları için gölgeleri de gereksiz.
+    static void Merge(Transform road)
+    {
+        var groups = new Dictionary<Material, List<CombineInstance>>();
+        foreach (MeshFilter part in road.GetComponentsInChildren<MeshFilter>())
+        {
+            Material material = part.GetComponent<MeshRenderer>().sharedMaterial;
+            if (!groups.ContainsKey(material)) groups[material] = new List<CombineInstance>();
+            groups[material].Add(new CombineInstance { mesh = part.sharedMesh, transform = road.worldToLocalMatrix * part.transform.localToWorldMatrix });
+            Destroy(part.gameObject);
+        }
+        foreach (KeyValuePair<Material, List<CombineInstance>> group in groups)
+        {
+            Mesh mesh = new Mesh { name = "SideRoad" };
+            mesh.CombineMeshes(group.Value.ToArray());
+            GameObject merged = new GameObject("Merged");
+            merged.transform.SetParent(road, false);
+            merged.AddComponent<MeshFilter>().sharedMesh = mesh;
+            MeshRenderer r = merged.AddComponent<MeshRenderer>();
+            r.sharedMaterial = group.Key;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
     }
 
     void Box(Transform parent, Material material, Vector3 position, Vector3 scale)

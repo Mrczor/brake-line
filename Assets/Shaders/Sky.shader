@@ -11,6 +11,7 @@ Shader "WrongLane/Sky"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
+            #include "WLNoise.cginc"
             fixed4 _WLSkyTop, _WLHorizon;
             float _WLNight;
 
@@ -18,20 +19,6 @@ Shader "WrongLane/Sky"
             v2f vert(appdata_base v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.dir = v.vertex.xyz; return o; }
 
             float hash(float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
-
-            float noise(float2 p)
-            {
-                float2 i = floor(p), f = frac(p);
-                f = f * f * (3.0 - 2.0 * f);
-                return lerp(lerp(hash(i), hash(i + float2(1, 0)), f.x), lerp(hash(i + float2(0, 1)), hash(i + float2(1, 1)), f.x), f.y);
-            }
-
-            float fbm(float2 p)
-            {
-                float v = 0.0, a = 0.5;
-                for (int k = 0; k < 5; k++) { v += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; }
-                return v;
-            }
 
             fixed4 frag(v2f i) : SV_Target
             {
@@ -54,15 +41,12 @@ Shader "WrongLane/Sky"
                 col += glow * lerp(float3(1.0, 0.75, 0.45) * 0.45, float3(0.35, 0.45, 0.8) * 0.12, _WLNight);
 
                 // Bulutlar: ufka doğru sıkışır, güneşe bakan yanı aydınlık
-                if (d.y > 0.02)
-                {
-                    float2 cp = d.xz / (d.y + 0.12) * 1.3 + float2(_Time.y * 0.004, 0.0);
-                    float density = fbm(cp);
-                    float cloud = smoothstep(0.5, 0.78, density) * smoothstep(0.02, 0.12, d.y);
-                    float shade = saturate((density - fbm(cp + float2(0.0, 0.12))) * 3.0 + 0.6);
-                    float3 cloudCol = lerp(_WLHorizon.rgb * 0.75, _WLHorizon.rgb * 0.5 + lerp(0.55, 0.03, _WLNight), shade);
-                    col = lerp(col, cloudCol, cloud * 0.85);
-                }
+                float2 cp = d.xz / (max(d.y, 0.0) + 0.12) * 1.3 + float2(_Time.y * 0.004, 0.0);
+                float density = NoiseFbm(cp);
+                float cloud = smoothstep(0.5, 0.78, density) * smoothstep(0.02, 0.12, d.y);
+                float shade = saturate((density - NoiseFbm(cp + float2(0.0, 0.12))) * 3.0 + 0.6);
+                float3 cloudCol = lerp(_WLHorizon.rgb * 0.75, _WLHorizon.rgb * 0.5 + lerp(0.55, 0.03, _WLNight), shade);
+                col = lerp(col, cloudCol, cloud * 0.85);
 
                 // Şehir silueti: iki sıra bina
                 for (int k = 0; k < 2; k++)

@@ -16,6 +16,7 @@ public class DayNight : MonoBehaviour
         [Range(0f, 1f)] public float night;
     }
 
+    public Texture2D noiseTexture; // Bulut, çimen ve beton deseni (WLNoise.cginc)
     public ScoreManager score;
     public Light sunLight;
     public Light[] headlights;
@@ -26,8 +27,10 @@ public class DayNight : MonoBehaviour
     private static readonly int SkyTopId = Shader.PropertyToID("_WLSkyTop");
     private static readonly int HorizonId = Shader.PropertyToID("_WLHorizon");
     private static readonly int NightId = Shader.PropertyToID("_WLNight");
+    private static readonly int NoiseId = Shader.PropertyToID("_WLNoise");
     private float shownScore;
 
+    void Awake() { Shader.SetGlobalTexture(NoiseId, noiseTexture); }
     void Start() { Apply(0f); }
 
     void Update()

@@ -5459,6 +5459,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9583512794d61640a62156c38479ac1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DayNight
+  noiseTexture: {fileID: 2800000, guid: f8cf556d735d97d44b9811ed83c97e16, type: 3}
   score: {fileID: 1501063700}
   sunLight: {fileID: 299346216}
   headlights:

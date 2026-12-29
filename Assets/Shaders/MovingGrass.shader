@@ -14,6 +14,7 @@ Shader "WrongLane/MovingGrass"
         CGPROGRAM
         #pragma surface surf Lambert
         #pragma target 3.0
+        #include "WLNoise.cginc"
         sampler2D _MainTex;
         fixed4 _Color;
         float _TileSize, _WLDistance;
@@ -21,23 +22,14 @@ Shader "WrongLane/MovingGrass"
 
         float hash(float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
 
-        // Mesafe 1000'de başa döndüğü için desen de 1000'de tekrarlar
-        float noise(float2 p, float size)
-        {
-            float n = 1000.0 / size;
-            float2 q = p / size;
-            float2 i = floor(q), f = frac(q);
-            f = f * f * (3.0 - 2.0 * f);
-            float z0 = fmod(i.y + n * 4.0, n), z1 = fmod(i.y + 1.0 + n * 4.0, n);
-            return lerp(lerp(hash(float2(i.x, z0)), hash(float2(i.x + 1.0, z0)), f.x), lerp(hash(float2(i.x, z1)), hash(float2(i.x + 1.0, z1)), f.x), f.y);
-        }
-
         void surf(Input IN, inout SurfaceOutput o)
         {
             float2 p = float2(IN.worldPos.x, IN.worldPos.z + _WLDistance);
             float far = saturate(length(IN.worldPos.xz) / 160.0);
 
-            float big = noise(p, 25.0), mid = noise(p, 5.0), small = noise(p, 0.5);
+            // Mesafe 1000'de başa döner, desen de 1000 metreyi tam bölmeli (1, 6 ve 62 tekrar)
+            float2 q = p / 1000.0;
+            float big = tex2D(_WLNoise, q).r, mid = tex2D(_WLNoise, q * 6.0).r, small = tex2D(_WLNoise, q * 62.0).r;
             float3 tex = tex2D(_MainTex, p / _TileSize).rgb;
             float3 grass = lerp(float3(0.10, 0.20, 0.035), float3(0.27, 0.34, 0.07), big * 0.6 + mid * 0.4);
             grass *= lerp(0.75 + 0.5 * small, 1.0, far) * (0.7 + dot(tex, 0.6));

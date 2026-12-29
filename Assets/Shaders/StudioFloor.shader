@@ -25,7 +25,7 @@ Shader "WrongLane/StudioFloor"
                 float3 view = normalize(i.world - _WorldSpaceCameraPos);
 
                 // Hafif dalgalı cila
-                float n1 = GFbm(p * 1.3), n2 = GFbm(p * 1.3 + 31.0);
+                float n1 = NoiseFbm(p * 1.3), n2 = NoiseFbm(p * 1.3 + 13.7);
                 float3 r = normalize(float3(view.x + (n1 - 0.5) * 0.035, -view.y, view.z + (n2 - 0.5) * 0.035));
                 float fres = 0.10 + 0.75 * pow(1.0 - saturate(-view.y), 4.0);
                 float3 room = Garage(i.world + float3(0.0, 0.002, 0.0), r, 0.16) * fres;
