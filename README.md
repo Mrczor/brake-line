@@ -33,7 +33,7 @@ Maintenez la souris ou le doigt n'importe où sur l'écran pour freiner, relâch
 
 1. Clonez le dépôt :
    ```
-   git clone https://github.com/Mrczor/brake-line.git
+   git clone https://github.com/Mrczor/BrakeLine.git
    ```
 2. Dans Unity Hub, cliquez sur **Add** et sélectionnez le dossier.
 3. Ouvrez-le avec Unity **6000.7.1f1**. Le premier lancement peut prendre du temps.
@@ -74,7 +74,7 @@ Hold the mouse button or your finger anywhere on the screen to brake, release to
 
 1. Clone the repository:
    ```
-   git clone https://github.com/Mrczor/brake-line.git
+   git clone https://github.com/Mrczor/BrakeLine.git
    ```
 2. In Unity Hub, click **Add** and select the folder.
 3. Open it with Unity **6000.7.1f1**. The first launch can take a while.
